@@ -1,4 +1,5 @@
 from app.pii import scrub_text
+from app.logging_config import scrub_event
 
 
 def test_scrub_email() -> None:
@@ -20,3 +21,21 @@ def test_scrub_common_vietnamese_phone_formats() -> None:
         out = scrub_text(f"Contact: {phone_number}")
         assert phone_number not in out
         assert "REDACTED_PHONE_VN" in out
+
+
+def test_scrub_passport_and_address_keywords() -> None:
+    out = scrub_text("Passport B1234567, địa chỉ đường Lê Lợi")
+
+    assert "B1234567" not in out
+    assert "REDACTED_PASSPORT" in out
+    assert "REDACTED_ADDRESS_VN" in out
+
+
+def test_scrub_event_redacts_nested_strings() -> None:
+    event = scrub_event(
+        None,
+        "info",
+        {"payload": {"nested": ["student@vinuni.edu.vn"]}},
+    )
+
+    assert event["payload"]["nested"] == ["[REDACTED_EMAIL]"]

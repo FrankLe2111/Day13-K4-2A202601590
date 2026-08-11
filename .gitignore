@@ -4,6 +4,7 @@ __pycache__/
 .DS_Store
 data/logs.jsonl
 data/audit.jsonl
+data/*.bak
 .env
 .pytest_cache/
 .antigravity/

@@ -8,9 +8,13 @@ REQUIRED_FIELDS = {"ts", "level", "service", "event", "correlation_id"}
 ENRICHMENT_FIELDS = {"user_id_hash", "session_id", "feature", "model"}
 PII_DETECTORS = {
     "email": re.compile(r"[\w.-]+@[\w.-]+\.\w+"),
-    "phone_vn": re.compile(r"(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)"),
+    "phone_vn": re.compile(r"(?<!\d)(?:0[35789](?:[ .-]?\d){8}|\+84[ .-]?0?[35789](?:[ .-]?\d){8})(?!\d)"),
     "cccd": re.compile(r"\b\d{12}\b"),
     "credit_card": re.compile(r"\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b"),
+    "passport": re.compile(r"\b[A-Z]{1,2}\d{6,7}\b"),
+    "address_vn": re.compile(
+        r"\b(?:số nhà|đường|phường|quận|huyện|tỉnh|thành phố)\b", re.IGNORECASE
+    ),
 }
 
 def main() -> None:
@@ -51,7 +55,14 @@ def main() -> None:
                 missing_enrichment += 1
 
         # Check raw PII independently from the student's scrubbing implementation.
-        raw = json.dumps(rec, ensure_ascii=False)
+        # Opaque hashes/trace IDs are hexadecimal identifiers, not user input;
+        # exclude them so a digit sequence inside an ID cannot look like a phone.
+        pii_candidate = {
+            key: value
+            for key, value in rec.items()
+            if key not in {"correlation_id", "user_id_hash", "langfuse_trace_id"}
+        }
+        raw = json.dumps(pii_candidate, ensure_ascii=False)
         detected_types = sorted(
             name for name, detector in PII_DETECTORS.items() if detector.search(raw)
         )

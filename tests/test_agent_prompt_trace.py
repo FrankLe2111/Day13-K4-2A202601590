@@ -47,8 +47,14 @@ def test_agent_links_prompt_version_to_trace_and_generation(monkeypatch) -> None
         message="Explain traces",
     )
 
-    trace_metadata = client.trace_updates[-1]["metadata"]
+    trace_update = client.trace_updates[-1]
+    trace_metadata = trace_update["metadata"]
     generation_update = client.generation_updates[-1]
+    assert trace_update["name"] == "chat-response"
+    assert trace_update["user_id"]
+    assert trace_update["session_id"] == "session-01"
+    assert "qa" in trace_update["tags"]
+    assert "claude-sonnet-4-5" in trace_update["tags"]
     assert trace_metadata == {
         "prompt_name": "day13-chat",
         "prompt_label": "production",
@@ -56,4 +62,4 @@ def test_agent_links_prompt_version_to_trace_and_generation(monkeypatch) -> None
         "prompt_source": "langfuse",
     }
     assert generation_update["prompt"] is client.prompt
-    assert generation_update["metadata"]["prompt_version"] == "3"
+    assert generation_update["metadata"]["prompt_name"] == "day13-chat"

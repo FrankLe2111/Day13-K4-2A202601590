@@ -1,5 +1,7 @@
 # Day 13 — Observability cho hệ thống AI
 
+Kịch bản demo end-to-end nằm trong [DEMO.md](DEMO.md); chạy `python scripts/demo.py` sau khi khởi động API.
+
 Trong lab 4 giờ này, bạn sẽ biến một API AI chạy được nhưng khó quan sát thành một hệ thống có thể theo dõi, phát hiện sự cố và giải thích nguyên nhân bằng bằng chứng.
 
 ## Sau lab, bạn làm được gì?

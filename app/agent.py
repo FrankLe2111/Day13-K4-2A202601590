@@ -3,12 +3,21 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
+from structlog.contextvars import bind_contextvars, get_contextvars
+
 from . import metrics
 from .mock_llm import FakeLLM
 from .mock_rag import retrieve
 from .pii import hash_user_id, summarize_text
 from .prompt_management import resolve_prompt
-from .tracing import get_langfuse_client, observe, tracing_enabled
+from .tracing import (
+    current_trace_id,
+    get_langfuse_client,
+    observe_if_enabled,
+    start_generation,
+    start_span,
+    tracing_enabled,
+)
 
 
 @dataclass
@@ -26,27 +35,49 @@ class LabAgent:
         self.model = model
         self.llm = FakeLLM(model=model)
 
-    @observe(as_type="generation", capture_input=False, capture_output=False)
+    @observe_if_enabled(name="chat-response", capture_input=False, capture_output=False)
     def run(self, user_id: str, feature: str, session_id: str, message: str) -> AgentResult:
         started = time.perf_counter()
-        docs = retrieve(message)
         langfuse_client = get_langfuse_client()
-        prompt = resolve_prompt(
+        request_context = get_contextvars()
+
+        with start_span(
             langfuse_client,
-            feature=feature,
-            docs=docs,
-            message=message,
-            enabled=tracing_enabled(),
-        )
-        response = self.llm.generate(prompt.text)
-        quality_score = self._heuristic_quality(message, response.text, docs)
-        latency_ms = int((time.perf_counter() - started) * 1000)
-        cost_usd = self._estimate_cost(response.usage.input_tokens, response.usage.output_tokens)
+            name="retrieve-context",
+            input={"query": summarize_text(message)},
+        ) as retrieval_span:
+            docs = retrieve(message)
+            retrieval_span.update(
+                output={"document_count": len(docs)},
+                metadata={"retriever": "mock_rag"},
+            )
+
+        with start_span(
+            langfuse_client,
+            name="resolve-prompt",
+            input={"feature": feature},
+        ) as prompt_span:
+            prompt = resolve_prompt(
+                langfuse_client,
+                feature=feature,
+                docs=docs,
+                message=message,
+                enabled=tracing_enabled(),
+            )
+            prompt_span.update(
+                output={"source": prompt.source, "version": prompt.version},
+                metadata={
+                    "prompt_name": prompt.name,
+                    "prompt_label": prompt.label,
+                    "prompt_fetch_error": prompt.fetch_error,
+                },
+            )
 
         langfuse_client.update_current_trace(
+            name="chat-response",
             user_id=hash_user_id(user_id),
             session_id=session_id,
-            tags=["lab", feature, self.model],
+            tags=["lab", feature, self.model, f"env:{request_context.get('env', 'dev')}"],
             metadata={
                 "prompt_name": prompt.name,
                 "prompt_label": prompt.label,
@@ -54,24 +85,60 @@ class LabAgent:
                 "prompt_source": prompt.source,
             },
         )
-        langfuse_client.update_current_generation(
+
+        with start_generation(
+            langfuse_client,
+            name="generate-response",
             model=self.model,
+            input={"prompt": summarize_text(prompt.text, max_len=2000)},
             metadata={
-                "doc_count": len(docs),
-                "query_preview": summarize_text(message),
                 "prompt_name": prompt.name,
                 "prompt_label": prompt.label,
                 "prompt_version": prompt.version,
                 "prompt_source": prompt.source,
-                "prompt_fetch_error": prompt.fetch_error,
+                "doc_count": len(docs),
             },
-            usage_details={
-                "prompt_tokens": response.usage.input_tokens,
-                "completion_tokens": response.usage.output_tokens,
-            },
-            cost_details={"total": cost_usd},
             prompt=prompt.managed_prompt,
-        )
+        ) as generation:
+            response = self.llm.generate(prompt.text)
+            cost_usd = self._estimate_cost(
+                response.usage.input_tokens, response.usage.output_tokens
+            )
+            generation.update(
+                output=summarize_text(response.text, max_len=2000),
+                metadata={"prompt_fetch_error": prompt.fetch_error},
+                usage_details={
+                    "prompt_tokens": response.usage.input_tokens,
+                    "completion_tokens": response.usage.output_tokens,
+                },
+                cost_details={"total": cost_usd},
+            )
+
+        quality_score = self._heuristic_quality(message, response.text, docs)
+        latency_ms = int((time.perf_counter() - started) * 1000)
+
+        if hasattr(langfuse_client, "update_current_span"):
+            langfuse_client.update_current_span(
+                input={
+                    "feature": feature,
+                    "message": summarize_text(message),
+                    "document_count": len(docs),
+                },
+                output={
+                    "answer": summarize_text(response.text, max_len=2000),
+                    "quality_score": quality_score,
+                },
+                metadata={
+                    "latency_ms": latency_ms,
+                    "cost_usd": cost_usd,
+                    "correlation_id": request_context.get("correlation_id", "unknown"),
+                    "environment": request_context.get("env", "dev"),
+                },
+            )
+
+        trace_id = current_trace_id(langfuse_client)
+        if trace_id:
+            bind_contextvars(langfuse_trace_id=trace_id)
 
         metrics.record_request(
             latency_ms=latency_ms,

@@ -28,5 +28,8 @@ def test_chat_response_log_exposes_quality_for_dashboard(
 
     assert response.status_code == 200
     events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    request_event = next(event for event in events if event["event"] == "request_received")
     response_event = next(event for event in events if event["event"] == "response_sent")
+    assert request_event["correlation_id"] == response.json()["correlation_id"]
+    assert response_event["correlation_id"] == response.json()["correlation_id"]
     assert response_event["quality_score"] == response.json()["quality_score"]
