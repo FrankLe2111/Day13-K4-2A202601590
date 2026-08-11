@@ -1,0 +1,157 @@
+{
+  "records_analyzed": 272,
+  "thresholds": {
+    "latency_ms": 3000.0,
+    "error_rate_pct": 2.0
+  },
+  "slow_request_count": 28,
+  "slow_requests": [
+    {
+      "line": 67,
+      "correlation_id": "req-83b32562",
+      "latency_ms": 3164
+    },
+    {
+      "line": 77,
+      "correlation_id": "req-5f96f704",
+      "latency_ms": 3113
+    },
+    {
+      "line": 79,
+      "correlation_id": "req-0848bc87",
+      "latency_ms": 3107
+    },
+    {
+      "line": 88,
+      "correlation_id": "req-cc0d7210",
+      "latency_ms": 3878
+    },
+    {
+      "line": 90,
+      "correlation_id": "req-785bec1c",
+      "latency_ms": 3985
+    },
+    {
+      "line": 92,
+      "correlation_id": "req-8949c25a",
+      "latency_ms": 3973
+    },
+    {
+      "line": 94,
+      "correlation_id": "req-b9ac152e",
+      "latency_ms": 3986
+    },
+    {
+      "line": 96,
+      "correlation_id": "req-9be2386f",
+      "latency_ms": 3901
+    },
+    {
+      "line": 98,
+      "correlation_id": "req-9e11a0e9",
+      "latency_ms": 3612
+    },
+    {
+      "line": 100,
+      "correlation_id": "req-81d811a2",
+      "latency_ms": 3715
+    },
+    {
+      "line": 102,
+      "correlation_id": "req-762d5e18",
+      "latency_ms": 4098
+    },
+    {
+      "line": 104,
+      "correlation_id": "req-97baa37f",
+      "latency_ms": 3966
+    },
+    {
+      "line": 106,
+      "correlation_id": "req-f56e59d0",
+      "latency_ms": 3786
+    },
+    {
+      "line": 131,
+      "correlation_id": "req-830f6999",
+      "latency_ms": 4130
+    },
+    {
+      "line": 133,
+      "correlation_id": "req-37bfdc51",
+      "latency_ms": 3878
+    },
+    {
+      "line": 135,
+      "correlation_id": "req-9aabb780",
+      "latency_ms": 3885
+    },
+    {
+      "line": 137,
+      "correlation_id": "req-03184b65",
+      "latency_ms": 3898
+    },
+    {
+      "line": 139,
+      "correlation_id": "req-31e1c028",
+      "latency_ms": 4096
+    },
+    {
+      "line": 164,
+      "correlation_id": "req-5150162e",
+      "latency_ms": 3970
+    },
+    {
+      "line": 166,
+      "correlation_id": "req-d8699c87",
+      "latency_ms": 3876
+    },
+    {
+      "line": 168,
+      "correlation_id": "req-9565e120",
+      "latency_ms": 3886
+    },
+    {
+      "line": 170,
+      "correlation_id": "req-c7b32d6e",
+      "latency_ms": 3883
+    },
+    {
+      "line": 172,
+      "correlation_id": "req-5f4a1b07",
+      "latency_ms": 3867
+    },
+    {
+      "line": 174,
+      "correlation_id": "req-d362256e",
+      "latency_ms": 3691
+    },
+    {
+      "line": 176,
+      "correlation_id": "req-d9499ace",
+      "latency_ms": 3915
+    },
+    {
+      "line": 178,
+      "correlation_id": "req-d02e4eb2",
+      "latency_ms": 4115
+    },
+    {
+      "line": 180,
+      "correlation_id": "req-03278c7a",
+      "latency_ms": 3827
+    },
+    {
+      "line": 182,
+      "correlation_id": "req-a4dd13e4",
+      "latency_ms": 3994
+    }
+  ],
+  "error_rate_pct": 13.79,
+  "error_rate_breach": true,
+  "error_breakdown": {
+    "RuntimeError": 20
+  },
+  "pii_leak_count": 0,
+  "pii_hits": []
+}

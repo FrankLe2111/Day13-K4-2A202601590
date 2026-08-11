@@ -1,0 +1,9 @@
+{
+  "label": "after",
+  "requests": 10,
+  "total_cost_usd_before_run": 0,
+  "total_cost_usd_after_run": 0.028,
+  "run_cost_usd": 0.028,
+  "tokens_out_added": 1800,
+  "max_output_tokens": 180
+}

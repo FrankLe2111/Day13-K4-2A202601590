@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import os
+from contextlib import contextmanager
 from typing import Any
 
 try:
-    from langfuse import get_client, observe
+    from langfuse import get_client, observe, propagate_attributes
 
     LANGFUSE_SDK_AVAILABLE = True
 except ImportError:  # pragma: no cover - chỉ dùng khi chưa cài requirements
@@ -17,14 +18,15 @@ except ImportError:  # pragma: no cover - chỉ dùng khi chưa cài requirement
         return decorator
 
     class _DummyClient:
-        def update_current_trace(self, **kwargs: Any) -> None:
-            return None
-
         def update_current_generation(self, **kwargs: Any) -> None:
             return None
 
     def get_client():
         return _DummyClient()
+
+    @contextmanager
+    def propagate_attributes(**kwargs: Any):
+        yield
 
 
 def get_langfuse_client():

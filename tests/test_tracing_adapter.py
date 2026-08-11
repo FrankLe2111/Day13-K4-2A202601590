@@ -10,10 +10,10 @@ from app import tracing
 
 
 class TracingAdapterTests(unittest.TestCase):
-    def test_adapter_uses_the_installed_langfuse_v3_api(self) -> None:
+    def test_adapter_uses_the_installed_langfuse_v4_api(self) -> None:
         self.assertEqual(tracing.observe.__module__, langfuse.observe.__module__)
         client = tracing.get_langfuse_client()
-        self.assertTrue(callable(client.update_current_trace))
+        self.assertTrue(callable(tracing.propagate_attributes))
         self.assertTrue(callable(client.update_current_generation))
 
     def test_tracing_is_disabled_without_both_keys(self) -> None:
