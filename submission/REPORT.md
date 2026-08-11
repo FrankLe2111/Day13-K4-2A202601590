@@ -111,7 +111,7 @@ Log của `req-9954ae45` ghi `feature=monitoring`, `session_id=k4-challenge-fina
 | Thành viên | Phần việc | Commit/branch | Điều đã học |
 |---|---|---|---|
 | Lê Ngô Thanh Toàn | Dashboard runtime/spec, SLO, alert rules và runbook | [`889a1e0`](https://github.com/FrankLe2111/Day13-K4-2A202601590/commit/889a1e02022b14eec96274e69424f7d5ac719cd9) | Thiết kế alert dựa trên triệu chứng và SLO |
-| Tạ Thị Thu Huyền | Test gate, Langfuse evidence, prompt versioning, challenge và report | [`7373dc1`](https://github.com/FrankLe2111/Day13-K4-2A202601590/commit/7373dc1efcede969beb9505806b6f318aea70f84) | Điều tra Metrics → Trace → Log |
+| Tạ Thị Thu Huyền | Test gate, Langfuse evidence, prompt versioning, challenge và report | [`7373dc1`](https://github.com/FrankLe2111/Day13-K4-2A202601590/commit/9ff2a97bda135609b6550981784558761edf1104) | Điều tra Metrics → Trace → Log |
 | Nguyễn Đức Hưng | PII regex, scrub processor và Git hygiene | [`aff4f19`](https://github.com/FrankLe2111/Day13-K4-2A202601590/commit/aff4f19) | Redact PII trước khi ghi log |
 | Giang Trung Quân | Middleware, correlation ID và logging context | [CP1/A.Logging](https://github.com/FrankLe2111/Day13-K4-2A202601590/tree/CP1/A.Logging) | Propagate context xuyên request, trace và log |
 
